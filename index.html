@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RiTec</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        outfit: ['Outfit', 'sans-serif'],
+        mono: ['Space Mono', 'monospace']
+      }
+    }
+  }
+}
+</script>
+  <style>
+html { scroll-behavior: smooth; height: 100%; }
+body { height: 100%; margin: 0; font-family: 'Outfit', sans-serif; }
+
+/* Animated gradient bg */
+.hero-bg {
+  background: linear-gradient(135deg, #0a0a1a 0%, #1a0533 30%, #0d1b3e 60%, #0a0a1a 100%);
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(99, 50, 255, 0.15) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 20%, rgba(0, 200, 255, 0.1) 0%, transparent 40%),
+              radial-gradient(ellipse at 50% 80%, rgba(255, 50, 150, 0.08) 0%, transparent 40%);
+  animation: auraPulse 12s ease-in-out infinite;
+}
+@keyframes auraPulse {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(2%, -3%) scale(1.05); }
+  66% { transform: translate(-2%, 2%) scale(0.97); }
+}
+
+/* Floating orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+  animation: orbFloat 15s ease-in-out infinite;
+}
+.orb-1 { width: 300px; height: 300px; background: #6332ff; top: 10%; left: 10%; animation-delay: 0s; }
+.orb-2 { width: 200px; height: 200px; background: #00c8ff; top: 60%; right: 15%; animation-delay: -5s; }
+.orb-3 { width: 250px; height: 250px; background: #ff3296; bottom: 10%; left: 40%; animation-delay: -10s; }
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(30px, -40px); }
+  50% { transform: translate(-20px, 30px); }
+  75% { transform: translate(40px, 20px); }
+}
+
+/* Grid lines in hero */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(99, 50, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 50, 255, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* Glow button */
+.glow-btn {
+  position: relative;
+  background: linear-gradient(135deg, #6332ff, #00c8ff);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+.glow-btn::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(135deg, #6332ff, #00c8ff, #ff3296);
+  border-radius: inherit;
+  z-index: -1;
+  filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.glow-btn:hover::before { opacity: 0.6; }
+.glow-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(99, 50, 255, 0.3); }
+
+/* Card hover */
+.service-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(10px);
+  transition: all 0.4s ease;
+}
+.service-card:hover {
+  background: rgba(99, 50, 255, 0.08);
+  border-color: rgba(99, 50, 255, 0.3);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 60px rgba(99, 50, 255, 0.15);
+}
+.service-card .icon-wrap {
+  transition: all 0.4s ease;
+}
+.service-card:hover .icon-wrap {
+  background: linear-gradient(135deg, #6332ff, #00c8ff);
+  box-shadow: 0 8px 30px rgba(99, 50, 255, 0.4);
+}
+
+/* Portfolio card */
+.portfolio-card {
+  overflow: hidden;
+  border-radius: 16px;
+  position: relative;
+  cursor: pointer;
+}
+.portfolio-card .overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(99,50,255,0.9), rgba(0,200,255,0.8));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.portfolio-card:hover .overlay { opacity: 1; }
+
+/* Pricing card */
+.pricing-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+.pricing-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6332ff, #00c8ff);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+.pricing-card:hover::before { transform: scaleX(1); }
+.pricing-card:hover { transform: translateY(-8px); border-color: rgba(99,50,255,0.3); }
+.pricing-featured {
+  border-color: rgba(99,50,255,0.4);
+  background: rgba(99,50,255,0.06);
+}
+.pricing-featured::before { transform: scaleX(1); }
+
+/* Blog card */
+.blog-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+.blog-card:hover { transform: translateY(-6px); border-color: rgba(99,50,255,0.3); }
+
+/* Navbar */
+.nav-scrolled {
+  background: rgba(10, 10, 26, 0.95) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+}
+
+/* Section dark bg */
+.section-dark { background: #0a0a1a; }
+.section-darker { background: #080818; }
+
+/* Input focus */
+.form-input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: all 0.3s ease;
+}
+.form-input:focus {
+  border-color: #6332ff;
+  box-shadow: 0 0 0 3px rgba(99,50,255,0.15);
+  outline: none;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, #6332ff, #00c8ff);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 12px;
+  z-index: 9999;
+  transition: transform 0.4s ease;
+  font-weight: 500;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Back to top */
+.back-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #6332ff, #00c8ff);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  z-index: 999;
+  border: none;
+  color: white;
+}
+.back-top.visible { opacity: 1; transform: translateY(0); }
+.back-top:hover { box-shadow: 0 8px 30px rgba(99,50,255,0.4); transform: translateY(-3px); }
+
+/* Logo */
+.logo-text {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 1.6rem;
+  background: linear-gradient(135deg, #6332ff, #00c8ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -1px;
+}
+
+/* Mobile nav */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 26, 0.98);
+  backdrop-filter: blur(20px);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transform: translateX(100%);
+  transition: transform 0.4s ease;
+}
+.mobile-menu.open { transform: translateX(0); }
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #6332ff, #00c8ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Section divider */
+.section-divider {
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #6332ff, #00c8ff);
+  border-radius: 2px;
+}
+
+/* Loading screen */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #0a0a1a;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease;
+}
+.loading-screen.hidden { opacity: 0; pointer-events: none; }
+.loader-ring {
+  width: 50px; height: 50px;
+  border: 3px solid rgba(99,50,255,0.2);
+  border-top-color: #6332ff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Stagger children */
+.stagger > * { opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+.stagger.visible > *:nth-child(1) { transition-delay: 0.1s; }
+.stagger.visible > *:nth-child(2) { transition-delay: 0.2s; }
+.stagger.visible > *:nth-child(3) { transition-delay: 0.3s; }
+.stagger.visible > *:nth-child(4) { transition-delay: 0.4s; }
+.stagger.visible > * { opacity: 1; transform: translateY(0); }
+
+/* Map placeholder */
+.map-placeholder {
+  background: linear-gradient(135deg, rgba(99,50,255,0.1), rgba(0,200,255,0.05));
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Skill bar */
+.skill-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6332ff, #00c8ff);
+  transition: width 1.5s ease;
+  width: 0;
+}
+.skill-bar-fill.animated { width: var(--target-width); }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full overflow-auto text-white" style="background:#0a0a1a;">
+   <!-- Loading -->
+   <div class="loading-screen" id="loadingScreen">
+    <div class="loader-ring"></div>
+   </div><!-- Navbar -->
+   <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background:transparent;">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+     <a href="#home" class="logo-text">RiTec</a>
+     <div class="hidden md:flex items-center gap-8">
+      <a href="#home" class="text-sm text-gray-300 hover:text-white transition-colors">Home</a> <a href="#about" class="text-sm text-gray-300 hover:text-white transition-colors">About</a> <a href="#services" class="text-sm text-gray-300 hover:text-white transition-colors">Services</a> <a href="#portfolio" class="text-sm text-gray-300 hover:text-white transition-colors">Portfolio</a> <a href="#pricing" class="text-sm text-gray-300 hover:text-white transition-colors">Pricing</a> <a href="#blog" class="text-sm text-gray-300 hover:text-white transition-colors">Blog</a> <a href="#contact" class="glow-btn text-sm px-5 py-2 rounded-full text-white font-medium">Contact</a>
+     </div><button id="menuBtn" class="md:hidden text-white" aria-label="Open menu"> <i data-lucide="menu" style="width:24px;height:24px;"></i> </button>
+    </div>
+   </nav><!-- Mobile Menu -->
+   <div class="mobile-menu" id="mobileMenu">
+    <button id="closeMenu" class="absolute top-6 right-6 text-white" aria-label="Close menu"> <i data-lucide="x" style="width:28px;height:28px;"></i> </button> <a href="#home" class="text-2xl font-light text-white nav-link-mobile">Home</a> <a href="#about" class="text-2xl font-light text-white nav-link-mobile">About</a> <a href="#services" class="text-2xl font-light text-white nav-link-mobile">Services</a> <a href="#portfolio" class="text-2xl font-light text-white nav-link-mobile">Portfolio</a> <a href="#pricing" class="text-2xl font-light text-white nav-link-mobile">Pricing</a> <a href="#blog" class="text-2xl font-light text-white nav-link-mobile">Blog</a> <a href="#contact" class="text-2xl font-light text-white nav-link-mobile">Contact</a>
+   </div><!-- HOME / Hero -->
+   <section id="home" class="hero-bg min-h-full flex items-center relative">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-lines"></div>
+    <div class="max-w-7xl mx-auto px-6 py-32 relative z-10 w-full">
+     <div class="max-w-3xl">
+      <p class="text-sm font-mono tracking-widest text-cyan-400 mb-4 uppercase reveal">Welcome to RiTec</p>
+      <h1 id="heroTitle" class="text-4xl sm:text-5xl lg:text-7xl font-800 leading-tight mb-6 reveal" style="transition-delay:0.1s;">We Build Modern Websites &amp; Stunning Designs</h1>
+      <p id="heroSubtitle" class="text-lg text-gray-400 mb-10 max-w-xl reveal" style="transition-delay:0.2s;">Transforming ideas into powerful digital experiences through cutting-edge technology and creative design.</p>
+      <div class="flex flex-wrap gap-4 reveal" style="transition-delay:0.3s;">
+       <a href="#contact" class="glow-btn px-8 py-3.5 rounded-full text-white font-semibold text-sm">Get Started</a> <a href="#portfolio" class="px-8 py-3.5 rounded-full border border-white/20 text-white font-medium text-sm hover:bg-white/5 transition-all">View Work</a>
+      </div>
+     </div><!-- Quick services strip -->
+     <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 stagger">
+      <div class="service-card rounded-xl p-5 text-center">
+       <i data-lucide="monitor" class="mx-auto mb-2" style="width:24px;height:24px;color:#6332ff;"></i>
+       <p class="text-xs text-gray-400">Web Design</p>
+      </div>
+      <div class="service-card rounded-xl p-5 text-center">
+       <i data-lucide="code-2" class="mx-auto mb-2" style="width:24px;height:24px;color:#00c8ff;"></i>
+       <p class="text-xs text-gray-400">Development</p>
+      </div>
+      <div class="service-card rounded-xl p-5 text-center">
+       <i data-lucide="palette" class="mx-auto mb-2" style="width:24px;height:24px;color:#ff3296;"></i>
+       <p class="text-xs text-gray-400">Graphics</p>
+      </div>
+      <div class="service-card rounded-xl p-5 text-center">
+       <i data-lucide="layers" class="mx-auto mb-2" style="width:24px;height:24px;color:#ffaa00;"></i>
+       <p class="text-xs text-gray-400">UI/UX Design</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- ABOUT -->
+   <section id="about" class="section-darker py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal">
+      <p class="text-sm font-mono text-cyan-400 tracking-widest uppercase mb-3">About Us</p>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4">Who We Are</h2>
+      <div class="section-divider mx-auto"></div>
+     </div>
+     <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="reveal-left">
+       <p id="aboutText" class="text-gray-400 leading-relaxed mb-6">RiTec is a forward-thinking tech and creative agency dedicated to building exceptional digital products. We combine technical excellence with creative artistry to deliver websites, apps, and visual identities that make an impact.</p>
+       <div class="grid grid-cols-2 gap-6 mt-8">
+        <div class="service-card rounded-xl p-5">
+         <h4 class="font-semibold text-sm mb-1">Our Mission</h4>
+         <p class="text-xs text-gray-500">Empower businesses with innovative digital solutions that drive growth.</p>
+        </div>
+        <div class="service-card rounded-xl p-5">
+         <h4 class="font-semibold text-sm mb-1">Our Vision</h4>
+         <p class="text-xs text-gray-500">Be the leading creative tech partner for ambitious brands worldwide.</p>
+        </div>
+       </div>
+      </div>
+      <div class="reveal-right space-y-5">
+       <p class="text-xs font-mono text-cyan-400 uppercase tracking-widest mb-2">Technologies &amp; Skills</p>
+       <div>
+        <div class="flex justify-between text-sm mb-1"><span class="text-gray-300">HTML / CSS / JS</span><span class="text-gray-500">95%</span>
+        </div>
+        <div class="h-2 rounded-full bg-white/5">
+         <div class="skill-bar-fill" style="--target-width:95%;"></div>
+        </div>
+       </div>
+       <div>
+        <div class="flex justify-between text-sm mb-1"><span class="text-gray-300">React / Vue / Angular</span><span class="text-gray-500">88%</span>
+        </div>
+        <div class="h-2 rounded-full bg-white/5">
+         <div class="skill-bar-fill" style="--target-width:88%;"></div>
+        </div>
+       </div>
+       <div>
+        <div class="flex justify-between text-sm mb-1"><span class="text-gray-300">UI/UX Design</span><span class="text-gray-500">92%</span>
+        </div>
+        <div class="h-2 rounded-full bg-white/5">
+         <div class="skill-bar-fill" style="--target-width:92%;"></div>
+        </div>
+       </div>
+       <div>
+        <div class="flex justify-between text-sm mb-1"><span class="text-gray-300">Branding &amp; Graphics</span><span class="text-gray-500">85%</span>
+        </div>
+        <div class="h-2 rounded-full bg-white/5">
+         <div class="skill-bar-fill" style="--target-width:85%;"></div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- SERVICES -->
+   <section id="services" class="section-dark py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal">
+      <p class="text-sm font-mono text-cyan-400 tracking-widest uppercase mb-3">Our Services</p>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4">What We Do</h2>
+      <div class="section-divider mx-auto"></div>
+     </div>
+     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 stagger">
+      <div class="service-card rounded-2xl p-7 text-center">
+       <div class="icon-wrap w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-5">
+        <i data-lucide="monitor" style="width:24px;height:24px;color:#6332ff;"></i>
+       </div>
+       <h3 class="font-semibold mb-2">Website Design</h3>
+       <p class="text-xs text-gray-500 leading-relaxed">Beautiful, responsive designs that captivate visitors and convert them into customers.</p>
+      </div>
+      <div class="service-card rounded-2xl p-7 text-center">
+       <div class="icon-wrap w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-5">
+        <i data-lucide="code-2" style="width:24px;height:24px;color:#00c8ff;"></i>
+       </div>
+       <h3 class="font-semibold mb-2">Web Development</h3>
+       <p class="text-xs text-gray-500 leading-relaxed">Robust, scalable web applications built with the latest frameworks and technologies.</p>
+      </div>
+      <div class="service-card rounded-2xl p-7 text-center">
+       <div class="icon-wrap w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-5">
+        <i data-lucide="palette" style="width:24px;height:24px;color:#ff3296;"></i>
+       </div>
+       <h3 class="font-semibold mb-2">Graphics Design</h3>
+       <p class="text-xs text-gray-500 leading-relaxed">Logos, posters, branding materials — visual identities that leave lasting impressions.</p>
+      </div>
+      <div class="service-card rounded-2xl p-7 text-center">
+       <div class="icon-wrap w-14 h-14 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-5">
+        <i data-lucide="layers" style="width:24px;height:24px;color:#ffaa00;"></i>
+       </div>
+       <h3 class="font-semibold mb-2">UI/UX Design</h3>
+       <p class="text-xs text-gray-500 leading-relaxed">Intuitive interfaces and seamless user experiences that delight at every touchpoint.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- PORTFOLIO -->
+   <section id="portfolio" class="section-darker py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal">
+      <p class="text-sm font-mono text-cyan-400 tracking-widest uppercase mb-3">Portfolio</p>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4">Our Work</h2>
+      <div class="section-divider mx-auto"></div>
+     </div>
+     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger">
+      <div class="portfolio-card aspect-[4/3] reveal">
+       <div class="w-full h-full" style="background:linear-gradient(135deg,#1a0533,#0d1b3e);display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="globe" style="width:48px;height:48px;color:rgba(99,50,255,0.4);"></i>
+       </div>
+       <div class="overlay p-6">
+        <h4 class="font-bold text-lg">E-Commerce Platform</h4>
+        <p class="text-sm text-white/80 mt-1">Web Development</p>
+       </div>
+      </div>
+      <div class="portfolio-card aspect-[4/3] reveal">
+       <div class="w-full h-full" style="background:linear-gradient(135deg,#0d1b3e,#1a0533);display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="smartphone" style="width:48px;height:48px;color:rgba(0,200,255,0.4);"></i>
+       </div>
+       <div class="overlay p-6">
+        <h4 class="font-bold text-lg">Fitness App</h4>
+        <p class="text-sm text-white/80 mt-1">UI/UX Design</p>
+       </div>
+      </div>
+      <div class="portfolio-card aspect-[4/3] reveal">
+       <div class="w-full h-full" style="background:linear-gradient(135deg,#1a0520,#0d1b3e);display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="pen-tool" style="width:48px;height:48px;color:rgba(255,50,150,0.4);"></i>
+       </div>
+       <div class="overlay p-6">
+        <h4 class="font-bold text-lg">Brand Identity</h4>
+        <p class="text-sm text-white/80 mt-1">Graphics Design</p>
+       </div>
+      </div>
+      <div class="portfolio-card aspect-[4/3] reveal">
+       <div class="w-full h-full" style="background:linear-gradient(135deg,#0d1b3e,#1a0533);display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="layout" style="width:48px;height:48px;color:rgba(255,170,0,0.4);"></i>
+       </div>
+       <div class="overlay p-6">
+        <h4 class="font-bold text-lg">SaaS Dashboard</h4>
+        <p class="text-sm text-white/80 mt-1">Web Design</p>
+       </div>
+      </div>
+      <div class="portfolio-card aspect-[4/3] reveal">
+       <div class="w-full h-full" style="background:linear-gradient(135deg,#1a0533,#0d2b2e);display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="image" style="width:48px;height:48px;color:rgba(99,50,255,0.4);"></i>
+       </div>
+       <div class="overlay p-6">
+        <h4 class="font-bold text-lg">Marketing Campaign</h4>
+        <p class="text-sm text-white/80 mt-1">Graphics &amp; Branding</p>
+       </div>
+      </div>
+      <div class="portfolio-card aspect-[4/3] reveal">
+       <div class="w-full h-full" style="background:linear-gradient(135deg,#0d1b3e,#1a0520);display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="shopping-bag" style="width:48px;height:48px;color:rgba(0,200,255,0.4);"></i>
+       </div>
+       <div class="overlay p-6">
+        <h4 class="font-bold text-lg">Retail Website</h4>
+        <p class="text-sm text-white/80 mt-1">Full Stack</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- PRICING -->
+   <section id="pricing" class="section-dark py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal">
+      <p class="text-sm font-mono text-cyan-400 tracking-widest uppercase mb-3">Pricing</p>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4">Our Plans</h2>
+      <div class="section-divider mx-auto"></div>
+     </div>
+     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto stagger">
+      <div class="pricing-card rounded-2xl p-8">
+       <h3 class="text-sm font-mono text-gray-400 uppercase tracking-widest mb-2">Basic</h3>
+       <div class="text-4xl font-bold mb-1">
+        TSh 150,000
+       </div>
+       <p class="text-xs text-gray-500 mb-8">One-time project</p>
+       <ul class="space-y-3 mb-8">
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Single page website</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Responsive design</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Basic SEO</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> 2 revisions</li>
+       </ul><a href="#contact" class="block text-center py-3 rounded-full border border-white/20 text-sm font-medium hover:bg-white/5 transition-all">Get Started</a>
+      </div>
+      <div class="pricing-card pricing-featured rounded-2xl p-8">
+       <div class="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest mb-4" style="background:linear-gradient(135deg,#6332ff,#00c8ff);color:white;">
+        Popular
+       </div>
+       <h3 class="text-sm font-mono text-gray-400 uppercase tracking-widest mb-2">Standard</h3>
+       <div class="text-4xl font-bold mb-1">
+        TSh 250,000
+       </div>
+       <p class="text-xs text-gray-500 mb-8">Multi-page project</p>
+       <ul class="space-y-3 mb-8">
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Up to 5 pages</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Custom graphics</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Advanced SEO</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> 5 revisions</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> CMS integration</li>
+       </ul><a href="#contact" class="glow-btn block text-center py-3 rounded-full text-sm font-semibold text-white">Get Started</a>
+      </div>
+      <div class="pricing-card rounded-2xl p-8">
+       <h3 class="text-sm font-mono text-gray-400 uppercase tracking-widest mb-2">Premium</h3>
+       <div class="text-4xl font-bold mb-1">
+        TSh 430,000
+       </div>
+       <p class="text-xs text-gray-500 mb-8">Full solution</p>
+       <ul class="space-y-3 mb-8">
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Unlimited pages</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Full branding suite</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> E-commerce ready</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Priority support</li>
+        <li class="flex items-center gap-2 text-sm text-gray-400"><i data-lucide="check" style="width:16px;height:16px;color:#00c8ff;"></i> Unlimited revisions</li>
+       </ul><a href="#contact" class="block text-center py-3 rounded-full border border-white/20 text-sm font-medium hover:bg-white/5 transition-all">Get Started</a>
+      </div>
+     </div>
+    </div>
+   </section><!-- BLOG -->
+   <section id="blog" class="section-darker py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal">
+      <p class="text-sm font-mono text-cyan-400 tracking-widest uppercase mb-3">Insights</p>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4">Latest Articles</h2>
+      <div class="section-divider mx-auto"></div>
+     </div>
+     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger">
+      <div class="blog-card rounded-2xl">
+       <div class="h-44 flex items-center justify-center" style="background:linear-gradient(135deg,#1a0533,#0d1b3e);">
+        <i data-lucide="trending-up" style="width:40px;height:40px;color:rgba(99,50,255,0.5);"></i>
+       </div>
+       <div class="p-6">
+        <p class="text-[10px] font-mono text-cyan-400 uppercase tracking-widest mb-2">Design Trends</p>
+        <h3 class="font-semibold mb-2">Top Web Design Trends for 2025</h3>
+        <p class="text-xs text-gray-500 mb-4 leading-relaxed">Explore the latest design patterns and aesthetics shaping the digital landscape this year.</p><a href="#" class="text-xs font-semibold gradient-text">Read More →</a>
+       </div>
+      </div>
+      <div class="blog-card rounded-2xl">
+       <div class="h-44 flex items-center justify-center" style="background:linear-gradient(135deg,#0d1b3e,#1a0533);">
+        <i data-lucide="zap" style="width:40px;height:40px;color:rgba(0,200,255,0.5);"></i>
+       </div>
+       <div class="p-6">
+        <p class="text-[10px] font-mono text-cyan-400 uppercase tracking-widest mb-2">Development</p>
+        <h3 class="font-semibold mb-2">Why Performance Matters More Than Ever</h3>
+        <p class="text-xs text-gray-500 mb-4 leading-relaxed">Speed is a feature. Learn how optimizing performance can boost conversions and SEO rankings.</p><a href="#" class="text-xs font-semibold gradient-text">Read More →</a>
+       </div>
+      </div>
+      <div class="blog-card rounded-2xl">
+       <div class="h-44 flex items-center justify-center" style="background:linear-gradient(135deg,#1a0520,#0d1b3e);">
+        <i data-lucide="heart" style="width:40px;height:40px;color:rgba(255,50,150,0.5);"></i>
+       </div>
+       <div class="p-6">
+        <p class="text-[10px] font-mono text-cyan-400 uppercase tracking-widest mb-2">Branding</p>
+        <h3 class="font-semibold mb-2">Building a Brand Identity That Sticks</h3>
+        <p class="text-xs text-gray-500 mb-4 leading-relaxed">Your brand is more than a logo. Discover the elements that make brands unforgettable.</p><a href="#" class="text-xs font-semibold gradient-text">Read More →</a>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- CONTACT -->
+   <section id="contact" class="section-dark py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal">
+      <p class="text-sm font-mono text-cyan-400 tracking-widest uppercase mb-3">Contact</p>
+      <h2 class="text-3xl sm:text-4xl font-bold mb-4">Get In Touch</h2>
+      <div class="section-divider mx-auto"></div>
+     </div>
+     <div class="grid lg:grid-cols-2 gap-12">
+      <div class="reveal-left">
+       <form id="contactForm" class="space-y-5">
+        <div>
+         <label for="nameInput" class="block text-sm text-gray-400 mb-2">Name</label> <input type="text" id="nameInput" class="form-input w-full px-5 py-3.5 rounded-xl text-white text-sm" placeholder="Your name" required>
+        </div>
+        <div>
+         <label for="emailInput" class="block text-sm text-gray-400 mb-2">Email</label> <input type="email" id="emailInput" class="form-input w-full px-5 py-3.5 rounded-xl text-white text-sm" placeholder="you@example.com" required>
+        </div>
+        <div>
+         <label for="messageInput" class="block text-sm text-gray-400 mb-2">Message</label> <textarea id="messageInput" rows="5" class="form-input w-full px-5 py-3.5 rounded-xl text-white text-sm resize-none" placeholder="Tell us about your project..." required></textarea>
+        </div><button type="submit" id="submitBtn" class="glow-btn w-full py-3.5 rounded-full text-white font-semibold text-sm flex items-center justify-center gap-2"> <span id="submitText">Send Message</span> <span id="submitSpinner" class="hidden">
+          <svg class="animate-spin h-4 w-4" viewbox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg></span> </button>
+        <p id="formMsg" class="text-sm text-center hidden"></p>
+       </form>
+      </div>
+      <div class="reveal-right space-y-6">
+       <div class="service-card rounded-2xl p-6 flex items-start gap-4">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+         <i data-lucide="phone" style="width:20px;height:20px;color:#6332ff;"></i>
+        </div>
+        <div>
+         <h4 class="font-semibold text-sm mb-1">Phone</h4>
+         <p class="text-sm text-gray-400">062181558</p>
+         <p class="text-sm text-gray-400">0759770558</p>
+        </div>
+       </div>
+       <div class="service-card rounded-2xl p-6 flex items-start gap-4">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+         <i data-lucide="mail" style="width:20px;height:20px;color:#00c8ff;"></i>
+        </div>
+        <div>
+         <h4 class="font-semibold text-sm mb-1">Email</h4>
+         <p id="contactEmail" class="text-sm text-gray-400">info@ritec.com</p>
+        </div>
+       </div>
+       <div class="service-card rounded-2xl p-6 flex items-start gap-4">
+        <div class="icon-wrap w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+         <i data-lucide="map-pin" style="width:20px;height:20px;color:#ff3296;"></i>
+        </div>
+        <div>
+         <h4 class="font-semibold text-sm mb-1">Location</h4>
+         <p class="text-sm text-gray-400">RiTec HQ</p>
+        </div>
+       </div><!-- Map placeholder -->
+       <div class="map-placeholder rounded-2xl h-44 flex items-center justify-center">
+        <div class="text-center">
+         <i data-lucide="map" style="width:32px;height:32px;color:rgba(99,50,255,0.4);margin:0 auto 8px;display:block;"></i>
+         <p class="text-xs text-gray-500">Map Location</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- FOOTER -->
+   <footer class="py-12 px-6" style="background:#060612;border-top:1px solid rgba(255,255,255,0.04);">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="logo-text text-xl">
+       RiTec
+      </div>
+      <p id="footerText" class="text-xs text-gray-500">© 2025 RiTec. All rights reserved.</p>
+      <div class="flex gap-4">
+       <a href="#" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all" aria-label="Twitter"> <i data-lucide="twitter" style="width:16px;height:16px;color:#6332ff;"></i> </a> <a href="#" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all" aria-label="GitHub"> <i data-lucide="github" style="width:16px;height:16px;color:#6332ff;"></i> </a> <a href="#" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all" aria-label="LinkedIn"> <i data-lucide="linkedin" style="width:16px;height:16px;color:#6332ff;"></i> </a> <a href="#" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-all" aria-label="Instagram"> <i data-lucide="instagram" style="width:16px;height:16px;color:#6332ff;"></i> </a>
+      </div>
+     </div>
+    </div>
+   </footer><!-- Toast -->
+   <div id="toast" class="toast"></div><!-- Back to top --> <button class="back-top" id="backTop" aria-label="Back to top"> <i data-lucide="chevron-up" style="width:22px;height:22px;"></i> </button>
+  </div>
+  <script>
+// Default config
+const defaultConfig = {
+  hero_title: "We Build Modern Websites & Stunning Designs",
+  hero_subtitle: "Transforming ideas into powerful digital experiences through cutting-edge technology and creative design.",
+  about_text: "RiTec is a forward-thinking tech and creative agency dedicated to building exceptional digital products. We combine technical excellence with creative artistry to deliver websites, apps, and visual identities that make an impact.",
+  contact_email: "info@ritec.com",
+  footer_text: "© 2025 RiTec. All rights reserved.",
+  primary_color: "#0a0a1a",
+  surface_color: "#6332ff",
+  text_color: "#e5e7eb",
+  action_color: "#00c8ff",
+  accent_color: "#ff3296"
+};
+
+// Element SDK
+function applyConfig(config) {
+  const c = { ...defaultConfig, ...config };
+  const el = (id) => document.getElementById(id);
+  if (el('heroTitle')) el('heroTitle').textContent = c.hero_title;
+  if (el('heroSubtitle')) el('heroSubtitle').textContent = c.hero_subtitle;
+  if (el('aboutText')) el('aboutText').textContent = c.about_text;
+  if (el('contactEmail')) el('contactEmail').textContent = c.contact_email;
+  if (el('footerText')) el('footerText').textContent = c.footer_text;
+
+  // Apply font
+  if (c.font_family) {
+    document.body.style.fontFamily = `${c.font_family}, Outfit, sans-serif`;
+  }
+  if (c.font_size) {
+    const base = c.font_size;
+    document.body.style.fontSize = `${base}px`;
+  }
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => { applyConfig(config); },
+    mapToCapabilities: (config) => {
+      const c = { ...defaultConfig, ...config };
+      return {
+        recolorables: [
+          { get: () => c.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+          { get: () => c.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+          { get: () => c.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+          { get: () => c.action_color, set: (v) => { config.action_color = v; window.elementSdk.setConfig({ action_color: v }); } },
+          { get: () => c.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => c.font_family || 'Outfit',
+          set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => c.font_size || 16,
+          set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      };
+    },
+    mapToEditPanelValues: (config) => {
+      const c = { ...defaultConfig, ...config };
+      return new Map([
+        ["hero_title", c.hero_title],
+        ["hero_subtitle", c.hero_subtitle],
+        ["about_text", c.about_text],
+        ["contact_email", c.contact_email],
+        ["footer_text", c.footer_text]
+      ]);
+    }
+  });
+}
+
+// Data SDK for contact form
+const dataHandler = { onDataChanged(data) {} };
+(async () => {
+  if (window.dataSdk) {
+    await window.dataSdk.init(dataHandler);
+  }
+})();
+
+// Toast
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? '#ff3333' : 'linear-gradient(135deg, #6332ff, #00c8ff)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Contact form
+document.getElementById('contactForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const txt = document.getElementById('submitText');
+  const spin = document.getElementById('submitSpinner');
+  btn.disabled = true;
+  txt.textContent = 'Sending...';
+  spin.classList.remove('hidden');
+
+  const name = document.getElementById('nameInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  const message = document.getElementById('messageInput').value.trim();
+
+  if (window.dataSdk) {
+    const result = await window.dataSdk.create({
+      name, email, message, submitted_at: new Date().toISOString()
+    });
+    if (result.isOk) {
+      showToast('Message sent successfully!');
+      e.target.reset();
+    } else {
+      showToast('Failed to send. Please try again.', true);
+    }
+  } else {
+    showToast('Message sent successfully!');
+    e.target.reset();
+  }
+
+  btn.disabled = false;
+  txt.textContent = 'Send Message';
+  spin.classList.add('hidden');
+});
+
+// Scroll animations
+const appEl = document.getElementById('app');
+
+function checkReveal() {
+  const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .stagger');
+  const h = appEl.clientHeight;
+  reveals.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < h * 0.88) el.classList.add('visible');
+  });
+  // Skill bars
+  document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+    const rect = bar.getBoundingClientRect();
+    if (rect.top < h * 0.9) bar.classList.add('animated');
+  });
+}
+
+// Navbar scroll
+function checkNav() {
+  const nav = document.getElementById('navbar');
+  if (appEl.scrollTop > 60) nav.classList.add('nav-scrolled');
+  else nav.classList.remove('nav-scrolled');
+}
+
+// Back to top
+function checkBackTop() {
+  const btn = document.getElementById('backTop');
+  if (appEl.scrollTop > 500) btn.classList.add('visible');
+  else btn.classList.remove('visible');
+}
+
+appEl.addEventListener('scroll', () => { checkReveal(); checkNav(); checkBackTop(); });
+document.getElementById('backTop').addEventListener('click', () => {
+  appEl.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// Mobile menu
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.add('open');
+});
+document.getElementById('closeMenu').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.remove('open');
+});
+document.querySelectorAll('.nav-link-mobile').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'));
+});
+
+// Loading screen
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hidden'), 600);
+});
+
+// Init
+lucide.createIcons();
+setTimeout(checkReveal, 300);
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f2460d3c0ccdea1',t:'MTc3NzE5MzgyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
